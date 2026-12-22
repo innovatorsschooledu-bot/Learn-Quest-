@@ -18,8 +18,8 @@ npx tsc --noEmit
 These items cannot be completed automatically in code and require owner action:
 
 1. **App identity (required, permanent after first release):** replace placeholder IDs in `app.json`
-   - `expo.ios.bundleIdentifier`: `com.kidslearningapp.owlschool`
-   - `expo.android.package`: `com.kidslearningapp.owlschool`
+   - `expo.ios.bundleIdentifier`: `com.learnquest.app`
+   - `expo.android.package`: `com.learnquest.app`
    Use an ID you own (e.g. `com.yourcompany.kidslearning`).
 2. **Support + privacy details:** set real values in `src/appInfo.ts` and keep docs in sync
    - `SUPPORT_EMAIL`

@@ -1,7 +1,7 @@
 # Launch checklist
 
 ## 0. Things only you can do (must fix before Play Store)
-- [ ] **Replace placeholder app ID (required, permanent):** change `com.kidslearningapp.owlschool` in `app.json` (`ios.bundleIdentifier` and `android.package`) to an ID you own, e.g. `com.yourname.kidslearning`.
+- [ ] **Replace placeholder app ID (required, permanent):** change `com.learnquest.app` in `app.json` (`ios.bundleIdentifier` and `android.package`) to an ID you own, e.g. `com.yourname.kidslearning`.
 - [ ] **Support & privacy (required):** set real `SUPPORT_EMAIL` and `PRIVACY_POLICY_URL` in `src/appInfo.ts`, update `docs/PRIVACY_POLICY.md` / `docs/STORE_LISTING.md`, and host the privacy policy at a public URL.
 - [ ] Create an Expo account → `npx eas-cli@latest login` → `npx eas-cli@latest init`.
 - [ ] Google Play Console account (one-off fee) and Apple Developer account (yearly fee).

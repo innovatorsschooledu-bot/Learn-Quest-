@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.kidslearningapp.owlschool",
+      "bundleIdentifier": "com.learnquest.app",
       "buildNumber": "1",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -22,7 +22,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.kidslearningapp.owlschool",
+      "package": "com.learnquest.app",
       "versionCode": 1,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
