@@ -161,7 +161,7 @@ function Games() {
   const p = usePalette();
   const { wide } = useLayout();
   const shadow = useCardShadow();
-  const { gameSubj, setGameSubj, startGame, year, customQuestions } = useApp();
+  const { gameSubj, setGameSubj, startGame, customQuestions } = useApp();
   const chips: { s: GameSubj; label: string; border: string; bg: string }[] = [
     { s: 'E', label: 'English', border: p.violet, bg: p.violetSoft },
     { s: 'M', label: 'Maths', border: p.orange, bg: p.orangeSoft },
@@ -221,9 +221,6 @@ function Games() {
           </Press>
         ); })}
       </View>
-      <T w={700} size={14} color={p.muted} style={{ marginTop: 14 }}>
-        Games use your school year: Year {year}. Change it any time on the first screen or in the Grown-ups&apos; Area.
-      </T>
     </View>
   );
 }
@@ -383,7 +380,6 @@ function Rewards() {
           );
         })}
       </View>
-      <T w={700} size={14} color={p.muted} style={{ marginTop: 12, marginBottom: 8 }}>Stars and coins always grow, never shrink. Stickers stay on your wall forever. Every question you try helps you learn!</T>
 
       <View style={[card, shadow, { marginTop: 14 }]}>
         <T w={700} size={17} style={{ marginBottom: 8 }}>🎁 Grown-ups: Make custom questions</T>

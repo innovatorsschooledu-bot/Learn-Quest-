@@ -59,7 +59,8 @@
           }
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-status-bar"
     ],
     "backgroundColor": "#191730",
     "scheme": "kidslearning",
