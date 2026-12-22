@@ -1,4 +1,4 @@
-# Kids Learning App
+# Learnquest
 
 English, Maths and Science through four friendly games and a Daily Mission, for children in Years 1 to 6 (ages 5 to 11). Every question can be read aloud, progress stays on the device, and there are no ads, chat, accounts or tracking.
 

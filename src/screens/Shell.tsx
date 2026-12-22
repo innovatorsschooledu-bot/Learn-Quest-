@@ -452,7 +452,7 @@ function Sidebar() {
     <View style={{ width: 240, backgroundColor: p.card, borderRightWidth: 2, borderRightColor: p.line, paddingVertical: 24, paddingHorizontal: 14 }}>
       <View style={{ alignItems: 'center', marginBottom: 24 }}>
         <SvgXml xml={badgeSvg()} width={96} height={96} />
-        <T w={800} size={18} style={{ marginTop: 10, textAlign: 'center' }}>Kids Learning</T>
+        <T w={800} size={18} style={{ marginTop: 10, textAlign: 'center' }}>Learnquest</T>
         <T w={700} size={12.5} color={p.muted}>English • Maths • Science</T>
       </View>
       {tabs.map((x) => {

@@ -1,5 +1,5 @@
 {
-  "name": "kid-app",
+  "name": "learnquest",
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {

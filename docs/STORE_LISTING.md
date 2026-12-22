@@ -1,7 +1,7 @@
-# Store listing — Kids Learning App
+# Store listing — Learnquest
 
 ## Name
-Kids Learning App  _(check the name is free on both stores; add a subtitle such as "English, Maths & Science")_
+Learnquest  _(check the name is free on both stores; add a subtitle such as "English, Maths & Science")_
 
 ## Short description (Google Play, max 80)
 English, Maths & Science games for ages 5–11. No ads. No chat. No tracking.

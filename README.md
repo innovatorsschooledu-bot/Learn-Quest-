@@ -1,4 +1,4 @@
-﻿# Kids Learning App
+﻿# Learnquest
 
 Educational Expo/React Native app for children in Years 1–6 (ages 5–11): English, Maths, and Science games with offline, on-device progress and a privacy-first design (no accounts, ads, chat, analytics, or tracking).
 

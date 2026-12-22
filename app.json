@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Kids Learning App",
-    "slug": "kids-learning-app",
+    "name": "Learnquest",
+    "slug": "learnquest",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

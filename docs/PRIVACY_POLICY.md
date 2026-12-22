@@ -1,8 +1,8 @@
-# Privacy Policy — Kids Learning App
+# Privacy Policy — Learnquest
 
 _Last updated: 2026-11-21_
 
-Kids Learning App ("the app") is an educational game for children in school Years 1–6 (ages 5–11). We built it so that **personal information is not collected by us and does not leave the device except when you choose to open an external link.**
+Learnquest ("the app") is an educational game for children in school Years 1–6 (ages 5–11). We built it so that **personal information is not collected by us and does not leave the device except when you choose to open an external link.**
 
 ## What we collect
 **We do not collect or receive your data.** The app has no accounts, no login, no advertising, no analytics, no chat and no tracking.
