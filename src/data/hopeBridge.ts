@@ -1,5 +1,5 @@
-export const HOPE_BRIDGE_URL = 'https://hopebirdgedigital.site/';
-export const HOPE_BRIDGE_ANGEL_TALK_URL = 'https://hopebirdgedigital.site/apps/angel-talk';
+export const HOPE_BRIDGE_URL = 'https://hopebridgedigital.site/';
+export const HOPE_BRIDGE_ANGEL_TALK_URL = 'https://hopebridgedigital.site/apps/angel-talk';
 export const HOPE_BRIDGE_EMAIL = 'hello@hopebridgedigital.com';
 export const HOPE_BRIDGE_MISSION = 'Calm, family-first digital tools that empower autistic children and children with speech, language, and attention needs at home, school, and in therapy.';
 
