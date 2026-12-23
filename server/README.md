@@ -1,7 +1,7 @@
 # Learnquest admin server
 
 Receives progress snapshots from the app **only for children whose parent turned sharing on**, and serves the admin panel.
-No npm packages. Needs **Node 22.13 or newer** (uses the built-in SQLite).
+Data is stored in **MongoDB Atlas**. One npm package (`mongodb`). Needs Node 18 or newer.
 
 ## What is stored
 First name, school year, buddy id, stars, coins, questions answered/correct, streak, stickers, per-subject progress,
@@ -9,11 +9,19 @@ platform, app version, consent date, first/last seen, and a per-day total. **Nev
 Children who have not played for `RETENTION_DAYS` (default 365) are deleted automatically.
 A parent can switch sharing off in the app, which erases that child's record. The admin panel can also delete a child.
 
-## Deploy on your VPS (Ubuntu example)
+## 1. Create the MongoDB Atlas database
+1. At cloud.mongodb.com create a free **M0** cluster (pick a region near your VPS).
+2. **Database Access** → Add Database User → username + strong password, role **Read and write to any database** (or only the `learnquest` database).
+3. **Network Access** → Add IP Address → your **VPS public IP** (do not use 0.0.0.0/0).
+4. **Connect** → Drivers → copy the connection string, e.g. `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority`. Put your real password in it (URL-encode special characters).
+The server creates the `learnquest` database and its `children` and `daily` collections by itself on first start.
+
+## 2. Deploy on your VPS (Ubuntu example)
 ```bash
-# 1. Node 22 (https://nodejs.org) and a place for the code
+# 1. Node 18+ (https://nodejs.org) and a place for the code
 sudo useradd -r -m learnquest
 sudo -u learnquest git clone https://github.com/innovatorsschooledu-bot/Learn-Quest-.git /home/learnquest/app
+cd /home/learnquest/app/server && sudo -u learnquest npm install --omit=dev
 
 # 2. Secrets (pick long random values)
 sudo tee /etc/learnquest.env >/dev/null <<'EOF'
@@ -21,7 +29,8 @@ APP_KEY=change-me-to-a-long-random-string
 ADMIN_PASSWORD=change-me-to-a-long-passphrase
 SESSION_SECRET=another-long-random-string
 PORT=3000
-DB_FILE=/home/learnquest/data/learnquest.db
+MONGODB_URI=mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
+MONGODB_DB=learnquest
 # Only needed if you also publish the web version of the app (comma separated):
 ALLOWED_ORIGINS=https://learnquest.vercel.app
 EOF
@@ -43,6 +52,13 @@ EOF
 sudo systemctl enable --now learnquest-admin
 ```
 
+## Try it on your own computer first
+```bash
+cd server && npm install
+APP_KEY=a-long-random-string ADMIN_PASSWORD=a-long-passphrase MONGODB_URI="mongodb+srv://..." INSECURE_COOKIE=1 node index.js
+```
+Then open **http://localhost:3000** (add your own IP to Atlas Network Access). `INSECURE_COOKIE=1` is for local http only; never use it on the VPS.
+
 ## HTTPS is required
 Put the server behind nginx or Caddy with a certificate, for example with Caddy:
 ```
@@ -62,7 +78,7 @@ Then build as usual (`eas build`; for EAS add the same two values as EAS environ
 The app key ships inside the app, so treat it as a spam filter, not a secret. Rotate it by changing `APP_KEY` and releasing an app update.
 
 ## Backups
-Copy `DB_FILE` (and its `-wal` file) regularly, for example with `sqlite3 learnquest.db ".backup backup.db"`. Backups contain children's names: keep them encrypted and delete them on the same schedule.
+Atlas M0 has no automatic backups. Use `mongodump --uri="$MONGODB_URI"` on a schedule, or a paid Atlas tier with Cloud Backup. Backups contain children's names: keep them encrypted and delete them on the same schedule.
 
 ## Before you publish the app with sharing on
 This changes the app from "no data collected" to collecting children's data with parental consent. Update, and check with a lawyer for your country (COPPA, GDPR-K, UK Children's Code):

@@ -1,53 +1,33 @@
 // Learnquest admin server: receives consented child profile snapshots from the app and serves the admin panel.
-// Zero npm dependencies. Needs Node 22.13+ (uses the built-in node:sqlite).
+// Data is stored in MongoDB (Atlas). One npm dependency: mongodb.
 'use strict';
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { DatabaseSync } = require('node:sqlite');
+const { MongoClient } = require('mongodb');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1'; // keep behind nginx/Caddy with HTTPS
 const APP_KEY = process.env.APP_KEY || '';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
-const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data', 'learnquest.db');
+const MONGODB_URI = process.env.MONGODB_URI || '';
+const MONGODB_DB = process.env.MONGODB_DB || 'learnquest';
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean);
 const RETENTION_DAYS = Number(process.env.RETENTION_DAYS || 365); // inactive children are deleted after this
 const SECURE_COOKIE = process.env.INSECURE_COOKIE === '1' ? '' : '; Secure';
 
-if (APP_KEY.length < 16 || ADMIN_PASSWORD.length < 10) {
-  console.error('Set APP_KEY (16+ chars) and ADMIN_PASSWORD (10+ chars). See server/README.md');
+if (APP_KEY.length < 16 || ADMIN_PASSWORD.length < 10 || !MONGODB_URI) {
+  console.error('Set APP_KEY (16+ chars), ADMIN_PASSWORD (10+ chars) and MONGODB_URI. See server/README.md');
   process.exit(1);
 }
 
-fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
-const db = new DatabaseSync(DB_FILE);
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  CREATE TABLE IF NOT EXISTS children (
-    device_id TEXT PRIMARY KEY, name TEXT NOT NULL, year INTEGER NOT NULL, buddy_id TEXT,
-    stars INTEGER DEFAULT 0, coins INTEGER DEFAULT 0, answered INTEGER DEFAULT 0, correct INTEGER DEFAULT 0,
-    streak INTEGER DEFAULT 0, stickers INTEGER DEFAULT 0, done_e INTEGER DEFAULT 0, done_m INTEGER DEFAULT 0, done_s INTEGER DEFAULT 0,
-    platform TEXT, app_version TEXT, consent_at INTEGER NOT NULL, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL
-  );
-  CREATE TABLE IF NOT EXISTS daily (
-    device_id TEXT NOT NULL, day TEXT NOT NULL, stars INTEGER, answered INTEGER, correct INTEGER,
-    PRIMARY KEY (device_id, day)
-  );
-`);
-
-const upsert = db.prepare(`
-  INSERT INTO children (device_id,name,year,buddy_id,stars,coins,answered,correct,streak,stickers,done_e,done_m,done_s,platform,app_version,consent_at,first_seen,last_seen)
-  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-  ON CONFLICT(device_id) DO UPDATE SET name=excluded.name, year=excluded.year, buddy_id=excluded.buddy_id, stars=excluded.stars,
-    coins=excluded.coins, answered=excluded.answered, correct=excluded.correct, streak=excluded.streak, stickers=excluded.stickers,
-    done_e=excluded.done_e, done_m=excluded.done_m, done_s=excluded.done_s, platform=excluded.platform, app_version=excluded.app_version,
-    last_seen=excluded.last_seen`);
-const upsertDay = db.prepare(`
-  INSERT INTO daily (device_id,day,stars,answered,correct) VALUES (?,?,?,?,?)
-  ON CONFLICT(device_id,day) DO UPDATE SET stars=excluded.stars, answered=excluded.answered, correct=excluded.correct`);
+// Collections are set once the database connection is open (see start() at the bottom).
+let children, daily;
+const dayOf = (t) => new Date(t).toISOString().slice(0, 10);
+const deleteChild = async (id) => { await children.deleteOne({ _id: id }); await daily.deleteMany({ device_id: id }); };
+const toRow = (d) => (d ? { ...d, device_id: d._id } : d); // keep the same field names the admin panel already uses
 
 // ---------- helpers ----------
 const sign = (s) => crypto.createHmac('sha256', SESSION_SECRET).update(s).digest('hex');
@@ -117,9 +97,11 @@ const server = http.createServer(async (req, res) => {
       if (!name) return send(res, 400, { error: 'name required' });
       const year = Math.min(6, Math.max(1, int(b.year)));
       const now = Date.now();
-      upsert.run(id, name, year, String(b.buddyId || '').slice(0, 40), int(b.stars), int(b.coins), int(b.answered), int(b.correct), int(b.streak, 3650),
-        int(b.stickers, 100), int(b.doneE, 1000), int(b.doneM, 1000), int(b.doneS, 1000), String(b.platform || '').slice(0, 12), String(b.appVersion || '').slice(0, 12), now, now, now);
-      upsertDay.run(id, new Date(now).toISOString().slice(0, 10), int(b.stars), int(b.answered), int(b.correct));
+      const fields = { name, year, buddy_id: String(b.buddyId || '').slice(0, 40), stars: int(b.stars), coins: int(b.coins), answered: int(b.answered), correct: int(b.correct),
+        streak: int(b.streak, 3650), stickers: int(b.stickers, 100), done_e: int(b.doneE, 1000), done_m: int(b.doneM, 1000), done_s: int(b.doneS, 1000),
+        platform: String(b.platform || '').slice(0, 12), app_version: String(b.appVersion || '').slice(0, 12), last_seen: now };
+      await children.updateOne({ _id: id }, { $set: fields, $setOnInsert: { consent_at: now, first_seen: now } }, { upsert: true });
+      await daily.updateOne({ _id: `${id}:${dayOf(now)}` }, { $set: { device_id: id, day: dayOf(now), stars: fields.stars, answered: fields.answered, correct: fields.correct } }, { upsert: true });
       return send(res, 200, { ok: true });
     }
     if (p === '/api/sync' && req.method === 'DELETE') {
@@ -127,7 +109,7 @@ const server = http.createServer(async (req, res) => {
       const b = await readBody(req);
       const id = String(b.deviceId || '');
       if (!/^[0-9a-f-]{16,64}$/i.test(id)) return send(res, 400, { error: 'bad deviceId' });
-      db.prepare('DELETE FROM children WHERE device_id=?').run(id); db.prepare('DELETE FROM daily WHERE device_id=?').run(id);
+      await deleteChild(id);
       return send(res, 200, { ok: true });
     }
 
@@ -145,19 +127,19 @@ const server = http.createServer(async (req, res) => {
       if (!tokenOk(cookie(req, 'adm'))) return send(res, 401, { error: 'login required' });
       if (req.method !== 'GET' && req.headers['x-requested-with'] !== 'learnquest-admin') return send(res, 403, { error: 'forbidden' }); // CSRF guard
       if (p === '/api/admin/children' && req.method === 'GET') {
-        const q = `%${(url.searchParams.get('q') || '').replace(/[%_]/g, '')}%`;
+        const q = (url.searchParams.get('q') || '').trim().slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const yr = int(url.searchParams.get('year'), 6);
-        const rows = db.prepare(`SELECT * FROM children WHERE name LIKE ? ${yr ? 'AND year = ?' : ''} ORDER BY last_seen DESC LIMIT 1000`).all(...(yr ? [q, yr] : [q]));
-        return send(res, 200, rows);
+        const filter = { ...(q ? { name: { $regex: q, $options: 'i' } } : {}), ...(yr ? { year: yr } : {}) };
+        return send(res, 200, (await children.find(filter).sort({ last_seen: -1 }).limit(1000).toArray()).map(toRow));
       }
       if (p === '/api/admin/stats' && req.method === 'GET') {
-        const r = db.prepare(`SELECT COUNT(*) n, COALESCE(SUM(answered),0) answered, COALESCE(SUM(correct),0) correct, COALESCE(SUM(stars),0) stars FROM children`).get();
-        const active = db.prepare('SELECT COUNT(*) n FROM children WHERE last_seen > ?').get(Date.now() - 7 * 86400e3).n;
-        const byYear = db.prepare('SELECT year, COUNT(*) n FROM children GROUP BY year ORDER BY year').all();
-        return send(res, 200, { children: r.n, active7d: active, answered: r.answered, correct: r.correct, stars: r.stars, byYear });
+        const [t] = await children.aggregate([{ $group: { _id: null, n: { $sum: 1 }, answered: { $sum: '$answered' }, correct: { $sum: '$correct' }, stars: { $sum: '$stars' } } }]).toArray();
+        const active = await children.countDocuments({ last_seen: { $gt: Date.now() - 7 * 86400e3 } });
+        const byYear = (await children.aggregate([{ $group: { _id: '$year', n: { $sum: 1 } } }, { $sort: { _id: 1 } }]).toArray()).map((y) => ({ year: y._id, n: y.n }));
+        return send(res, 200, { children: t?.n || 0, active7d: active, answered: t?.answered || 0, correct: t?.correct || 0, stars: t?.stars || 0, byYear });
       }
       if (p === '/api/admin/export.csv' && req.method === 'GET') {
-        const rows = db.prepare('SELECT * FROM children ORDER BY name').all();
+        const rows = await children.find({}).sort({ name: 1 }).toArray();
         const head = ['name', 'year', 'buddy', 'stars', 'coins', 'answered', 'correct', 'streak', 'stickers', 'english_done', 'maths_done', 'science_done', 'platform', 'first_seen', 'last_seen'];
         const out = [head.join(',')].concat(rows.map((r) => [r.name, r.year, r.buddy_id, r.stars, r.coins, r.answered, r.correct, r.streak, r.stickers, r.done_e, r.done_m, r.done_s, r.platform,
           new Date(r.first_seen).toISOString(), new Date(r.last_seen).toISOString()].map(csvCell).join(',')));
@@ -165,14 +147,12 @@ const server = http.createServer(async (req, res) => {
       }
       const m = p.match(/^\/api\/admin\/children\/([0-9a-f-]{16,64})$/i);
       if (m && req.method === 'GET') {
-        const row = db.prepare('SELECT * FROM children WHERE device_id=?').get(m[1]);
+        const row = await children.findOne({ _id: m[1] });
         if (!row) return send(res, 404, { error: 'not found' });
-        return send(res, 200, { ...row, history: db.prepare('SELECT day,stars,answered,correct FROM daily WHERE device_id=? ORDER BY day DESC LIMIT 60').all(m[1]).reverse() });
+        const hist = await daily.find({ device_id: m[1] }).sort({ day: -1 }).limit(60).toArray();
+        return send(res, 200, { ...toRow(row), history: hist.reverse().map((h) => ({ day: h.day, stars: h.stars, answered: h.answered, correct: h.correct })) });
       }
-      if (m && req.method === 'DELETE') {
-        db.prepare('DELETE FROM children WHERE device_id=?').run(m[1]); db.prepare('DELETE FROM daily WHERE device_id=?').run(m[1]);
-        return send(res, 200, { ok: true });
-      }
+      if (m && req.method === 'DELETE') { await deleteChild(m[1]); return send(res, 200, { ok: true }); }
       return send(res, 404, { error: 'not found' });
     }
 
@@ -190,12 +170,19 @@ const server = http.createServer(async (req, res) => {
 });
 
 // delete children who have not played for RETENTION_DAYS
-function purge() {
-  const cutoff = Date.now() - RETENTION_DAYS * 86400e3;
-  const old = db.prepare('SELECT device_id FROM children WHERE last_seen < ?').all(cutoff);
-  for (const o of old) { db.prepare('DELETE FROM children WHERE device_id=?').run(o.device_id); db.prepare('DELETE FROM daily WHERE device_id=?').run(o.device_id); }
+async function purge() {
+  const old = await children.find({ last_seen: { $lt: Date.now() - RETENTION_DAYS * 86400e3 } }, { projection: { _id: 1 } }).toArray();
+  for (const o of old) await deleteChild(o._id);
   if (old.length) console.log(`purged ${old.length} inactive children`);
 }
-purge(); setInterval(purge, 24 * 3600e3).unref();
 
-server.listen(PORT, HOST, () => console.log(`Learnquest admin server on http://${HOST}:${PORT}`));
+async function start() {
+  const client = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+  await client.connect();
+  const db = client.db(MONGODB_DB);
+  children = db.collection('children'); daily = db.collection('daily');
+  await children.createIndex({ last_seen: -1 }); await children.createIndex({ name: 1 }); await daily.createIndex({ device_id: 1, day: -1 });
+  await purge(); setInterval(() => purge().catch(() => {}), 24 * 3600e3).unref();
+  server.listen(PORT, HOST, () => console.log(`Learnquest admin server on http://${HOST}:${PORT} (MongoDB: ${MONGODB_DB})`));
+}
+start().catch((e) => { console.error('Could not start:', e.message); process.exit(1); });

@@ -1,0 +1,10 @@
+{
+  "name": "learnquest-admin-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Learnquest admin server (MongoDB Atlas)",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "mongodb": "^6.10.0" }
+}
