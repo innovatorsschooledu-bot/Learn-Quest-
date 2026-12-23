@@ -11,6 +11,7 @@ import AppIcon, { GAME_ICON } from '../components/Icons';
 import SciVisual from '../components/SciVisual';
 import EngVisual from '../components/EngVisual';
 import { exampleText, parseViz } from '../mathViz';
+import { isPhoto } from '../data/characters';
 
 const TITLES: Record<GameKind, string> = {
   balloon: '🎈 Balloon Pop', rescue: '🦸 Rescue Quiz', match: '🧩 Match It', quiz: '⚡ Quick Quiz', mission: '🗺️ Daily Mission',
@@ -431,7 +432,7 @@ export default function Game() {
     const longBalloons = k === 'balloon' && q.opts.some((o) => o.length > 6);
     body = (
       <View>
-        <QuestionCard q={q} help={help} hint={hint} onHelp={() => setHelp((h) => !h)} extra={k === 'rescue' ? `${buddy} needs your help — rescue step ${i + 1} of ${qs.length} 🔓` : undefined} />
+        <QuestionCard q={q} help={help} hint={hint} onHelp={() => setHelp((h) => !h)} extra={k === 'rescue' ? `${isPhoto(buddy) ? "Your buddy" : buddy} needs your help — rescue step ${i + 1} of ${qs.length} 🔓` : undefined} />
         <FeedbackLine fb={fb} />
         {q.type === 'typed' ? (
           <View style={{ marginTop: 6 }}>

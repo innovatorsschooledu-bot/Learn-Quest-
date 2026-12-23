@@ -46,3 +46,6 @@ export function allChars(custom: Custom[]): Char[] {
 export function findChar(id: string, custom: Custom[]): Char | undefined {
   return allChars(custom).find((x) => x.id === id);
 }
+
+// A character's picture can be a photo (file/data/blob/http URI) instead of an emoji
+export const isPhoto = (e: string | null | undefined): boolean => !!e && /^(file:|data:|blob:|content:|https?:)/.test(e);

@@ -7,7 +7,7 @@ import { useApp } from '../state';
 import { useLayout } from '../layout';
 import { SvgXml } from 'react-native-svg';
 import { badgeSvg } from '../logo';
-import { Avatar, Creator, Library } from '../components/Characters';
+import { Avatar, Creator, Library, TabBar } from '../components/Characters';
 import { findChar } from '../data/characters';
 
 export default function Welcome() {
@@ -217,11 +217,12 @@ export default function Welcome() {
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 12 }}>
           <View style={{ width: '100%', maxWidth: 560, maxHeight: '92%', backgroundColor: p.card, borderRadius: 22, padding: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
-              <T w={800} size={20} style={{ flex: 1 }}>{more === 'make' ? 'Make my own character' : 'Choose a character'}</T>
+              <T w={800} size={20} style={{ flex: 1 }}>Characters</T>
               <Press onPress={() => setMore(null)} accessibilityLabel="Close" style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: p.violetSoft, alignItems: 'center', justifyContent: 'center' }}>
                 <T w={800} size={18}>✕</T>
               </Press>
             </View>
+            <TabBar tabs={[{ k: 'pick', label: '＋ More characters' }, { k: 'make', label: '🎨 Make my own' }]} active={more ?? 'pick'} onChange={setMore} />
             <ScrollView keyboardShouldPersistTaps="handled">
               {more === 'make' ? (
                 <Creator onCreate={(e, nm, bg) => { const id = createCustom(e, nm, bg); setChosen(id); setMore(null); }} />

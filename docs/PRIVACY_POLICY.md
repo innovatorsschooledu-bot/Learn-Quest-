@@ -19,7 +19,7 @@ To remember progress between visits, the app saves the following **only on the d
 This information stays on the device. We ask for a first name only — never an email address, birthday, precise location or contact details.
 
 ## Permissions
-- **Photo library (optional):** used only when a grown-up chooses a picture for a custom question. Selected images are copied into the app's on-device storage and are never uploaded or shared by the app.
+- **Photo library (optional):** used only when a grown-up chooses a picture for a custom question or a photo for a custom buddy character. Selected images are copied into the app's on-device storage and are never uploaded or shared by the app.
 - **Microphone:** not used and audio is not recorded.
 - **Camera, contacts, precise location:** not requested.
 
