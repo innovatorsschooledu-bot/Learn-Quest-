@@ -21,20 +21,6 @@ export function Avatar({ e, bg, size = 52 }: { e: string; bg?: string | null; si
   );
 }
 
-// Two tabs at the top of the character window: all characters, and make-your-own
-export function TabBar({ tabs, active, onChange }: { tabs: { k: string; label: string }[]; active: string; onChange: (k: any) => void }) {
-  const p = usePalette();
-  return (
-    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
-      {tabs.map((t) => (
-        <Press key={t.k} onPress={() => onChange(t.k)} accessibilityLabel={t.label} style={{ flex: 1, minHeight: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: active === t.k ? p.violet : p.violetSoft }}>
-          <T w={800} size={14.5} color={active === t.k ? '#fff' : p.ink}>{t.label}</T>
-        </Press>
-      ))}
-    </View>
-  );
-}
-
 // ---------- the library: every character, in groups ----------
 export function Library({ custom, favs, selectedId, mode, onPick, onToggleFav, onDeleteCustom }: {
   custom: Custom[]; favs: string[]; selectedId?: string; mode: 'pick' | 'manage';

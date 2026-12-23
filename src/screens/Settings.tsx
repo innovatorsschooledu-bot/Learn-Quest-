@@ -4,7 +4,7 @@ import { AGES, ThemeCtx, ThemePref, Palette, usePalette } from '../theme';
 import { Press, T, useCardShadow } from '../components/UI';
 import { CustomQuestion, useApp } from '../state';
 import { Sound } from '../sound';
-import { Avatar, Creator, Library, TabBar } from '../components/Characters';
+import { Avatar, Creator, Library } from '../components/Characters';
 import PinPad from '../components/PinPad';
 import { MAX_FAVS, findChar, isPhoto } from '../data/characters';
 import { APP_NAME, PRIVACY_LAST_UPDATED, PRIVACY_POLICY_URL, SUPPORT_EMAIL } from '../appInfo';
@@ -307,12 +307,11 @@ export default function Settings() {
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 12 }}>
           <View style={{ width: '100%', maxWidth: 560, maxHeight: '92%', backgroundColor: p.card, borderRadius: 22, padding: 16 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
-              <T w={800} size={20} style={{ flex: 1 }}>Characters</T>
+              <T w={800} size={20} style={{ flex: 1 }}>{lib === 'make' ? 'Make my own character' : `Favourites ${favs.length}/${MAX_FAVS}`}</T>
               <Press onPress={() => setLib(null)} accessibilityLabel="Close" style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: p.violetSoft, alignItems: 'center', justifyContent: 'center' }}>
                 <T w={800} size={18}>✕</T>
               </Press>
             </View>
-            <TabBar tabs={[{ k: 'manage', label: `Favourites ${favs.length}/${MAX_FAVS}` }, { k: 'make', label: '🎨 Make my own' }]} active={lib ?? 'manage'} onChange={setLib} />
             {lib === 'manage' ? (
               <T w={700} size={13} color={full ? p.dangerText : p.muted} style={{ marginBottom: 8 }}>
                 {full ? `You already have ${MAX_FAVS}. Tap a ★ one to remove it first.` : 'Tap a character to add or remove it.'}
