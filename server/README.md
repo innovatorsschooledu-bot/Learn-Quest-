@@ -3,6 +3,13 @@
 Receives progress snapshots from the app **only for children whose parent turned sharing on**, and serves the admin panel.
 Data is stored in **MongoDB Atlas**. One npm package (`mongodb`). Needs Node 18 or newer.
 
+## The admin panel
+- **Overview:** totals, questions answered over 14 days, children by year, accuracy spread, average subject progress, top learners, and a "needs attention" list.
+- **Children:** search, filters (year, activity, accuracy), sortable columns, paging, select several for bulk export or delete, CSV export of the current filter.
+- **Child details:** accuracy ring, what stands out (strongest/weakest subject, streaks, long absences), progress bars, daily activity, a private admin note, and delete.
+- **Audit log:** sign-ins, exports, notes and deletions (never a child's name).
+- Light, dark and automatic themes, auto-refresh every 30 seconds, works on phones.
+
 ## What is stored
 First name, school year, buddy id, stars, coins, questions answered/correct, streak, stickers, per-subject progress,
 platform, app version, consent date, first/last seen, and a per-day total. **Never stored:** photos, PIN, custom questions, answers, email, birthday, location.

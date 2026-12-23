@@ -7,50 +7,122 @@
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
+
 <div id="login" class="login" hidden>
   <form id="loginForm" class="card login-card">
-    <h1>Learnquest Admin</h1>
-    <p class="muted">Sign in to see the children who chose to share their progress.</p>
+    <div class="brand big"><span class="logo" aria-hidden="true">L</span><span>Learnquest Admin</span></div>
+    <p class="muted">Sign in to see the children whose parents chose to share their progress.</p>
     <label for="pw">Password</label>
     <input id="pw" type="password" autocomplete="current-password" required>
-    <button class="btn primary" type="submit">Sign in</button>
+    <button class="btn primary block" type="submit">Sign in</button>
     <p id="loginErr" class="err" role="alert"></p>
   </form>
 </div>
 
-<div id="app" hidden>
-  <header class="top">
-    <h1>Learnquest Admin</h1>
-    <div class="top-actions">
-      <a class="btn" href="/api/admin/export.csv" id="exportBtn">Export CSV</a>
-      <button class="btn" id="logoutBtn" type="button">Sign out</button>
+<div id="app" class="shell" hidden>
+  <aside class="nav" aria-label="Main">
+    <div class="brand"><span class="logo" aria-hidden="true">L</span><span>Learnquest</span></div>
+    <nav class="nav-links">
+      <a href="#overview" data-view="overview"><span class="ico" aria-hidden="true">▦</span><span>Overview</span></a>
+      <a href="#children" data-view="children"><span class="ico" aria-hidden="true">☺</span><span>Children</span></a>
+      <a href="#audit" data-view="audit"><span class="ico" aria-hidden="true">≡</span><span>Audit log</span></a>
+    </nav>
+    <div class="nav-foot">
+      <label class="switch"><input type="checkbox" id="auto" checked><span>Auto refresh</span></label>
+      <button class="btn ghost" id="themeBtn" type="button">Theme: Auto</button>
+      <button class="btn ghost" id="logoutBtn" type="button">Sign out</button>
     </div>
-  </header>
-  <main class="wrap">
-    <section class="tiles" id="tiles" aria-label="Summary"></section>
-    <section class="card">
-      <div class="filters">
-        <label class="sr" for="q">Search by name</label>
-        <input id="q" type="search" placeholder="Search by first name">
-        <label class="sr" for="yr">Year</label>
-        <select id="yr"><option value="0">All years</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option></select>
-        <span class="muted" id="count"></span>
+  </aside>
+
+  <main class="main">
+    <header class="page-head">
+      <div><h1 id="pageTitle">Overview</h1><p class="muted" id="pageSub"></p></div>
+      <div class="head-actions"><span class="muted small" id="updated"></span><button class="btn" id="refreshBtn" type="button">Refresh</button></div>
+    </header>
+
+    <!-- Overview -->
+    <section id="view-overview" class="view" hidden>
+      <div class="tiles" id="tiles"></div>
+      <div class="grid2">
+        <article class="card pad"><h2>Questions answered, last 14 days</h2><div id="chDaily"></div></article>
+        <article class="card pad"><h2>Children by year</h2><div id="chYear"></div></article>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Child</th><th>Year</th><th>Stars</th><th>Answered</th><th>Accuracy</th><th>Streak</th><th>Last played</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
+      <div class="grid3">
+        <article class="card pad"><h2>Accuracy spread</h2><p class="muted small">Children with 10+ answers</p><div id="chAcc"></div></article>
+        <article class="card pad"><h2>Average progress</h2><p class="muted small">Share of each subject finished</p><div id="chSubj"></div></article>
+        <article class="card pad"><h2>Top learners</h2><ol class="list" id="topList"></ol></article>
       </div>
-      <p id="empty" class="muted pad" hidden>No children yet. They appear here after a parent turns on sharing in the app.</p>
+      <article class="card pad"><h2>Needs attention</h2><p class="muted small">Accuracy under 50% or not played for 14+ days. Click a name to open it.</p><ul class="list" id="attList"></ul></article>
+    </section>
+
+    <!-- Children -->
+    <section id="view-children" class="view" hidden>
+      <div class="card">
+        <div class="filters">
+          <div class="field grow"><label class="sr" for="q">Search by first name</label><input id="q" type="search" placeholder="Search by first name"></div>
+          <div class="field"><label class="sr" for="fYear">Year</label><select id="fYear"><option value="0">All years</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option></select></div>
+          <div class="field"><label class="sr" for="fStatus">Activity</label><select id="fStatus"><option value="">Any activity</option><option value="active">Active (7 days)</option><option value="inactive">Inactive (7+ days)</option></select></div>
+          <div class="field"><label class="sr" for="fAcc">Accuracy</label><select id="fAcc"><option value="">Any accuracy</option><option value="low">Under 50%</option><option value="mid">50 to 79%</option><option value="high">80% and over</option></select></div>
+          <button class="btn ghost" id="clearBtn" type="button">Clear</button>
+          <a class="btn" id="exportBtn" href="/api/admin/export.csv">Export CSV</a>
+        </div>
+        <div class="bulk" id="bulk" hidden>
+          <span id="bulkCount"></span>
+          <div><a class="btn small" id="bulkExport" href="#">Export selected</a> <button class="btn small danger" id="bulkDelete" type="button">Delete selected</button> <button class="btn small ghost" id="bulkClear" type="button">Clear selection</button></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th class="chk"><input type="checkbox" id="selAll" aria-label="Select all on this page"></th>
+              <th data-sort="name" aria-sort="none"><button type="button">Child</button></th>
+              <th data-sort="year" aria-sort="none"><button type="button">Year</button></th>
+              <th data-sort="stars" aria-sort="none"><button type="button">Stars</button></th>
+              <th data-sort="answered" aria-sort="none"><button type="button">Answered</button></th>
+              <th data-sort="accuracy" aria-sort="none"><button type="button">Accuracy</button></th>
+              <th data-sort="streak" aria-sort="none"><button type="button">Streak</button></th>
+              <th data-sort="last_seen" aria-sort="descending"><button type="button">Last played</button></th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="empty" class="muted pad" hidden>No children match. Children appear here after a parent turns on sharing in the app.</p>
+        <div class="pager">
+          <span class="muted" id="count"></span>
+          <div class="pager-ctl">
+            <label class="sr" for="pageSize">Rows per page</label>
+            <select id="pageSize"><option>10</option><option selected>25</option><option>50</option><option>100</option></select>
+            <button class="btn small" id="prev" type="button">Previous</button>
+            <span id="pageInfo" class="muted"></span>
+            <button class="btn small" id="next" type="button">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Audit -->
+    <section id="view-audit" class="view" hidden>
+      <div class="card">
+        <p class="muted pad">A record of what admins did: sign-ins, exports, notes and deletions. It never stores a child's name.</p>
+        <div class="table-wrap"><table><thead><tr><th>When</th><th>Action</th><th>Details</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+        <p id="auditEmpty" class="muted pad" hidden>Nothing logged yet.</p>
+      </div>
     </section>
   </main>
 
   <aside id="drawer" class="drawer" hidden aria-label="Child details">
-    <div class="drawer-head"><h2 id="dName"></h2><button class="btn" id="dClose" type="button">Close</button></div>
+    <div class="drawer-head"><div class="who"><span class="avatar" id="dAvatar"></span><div><h2 id="dName"></h2><p class="muted small" id="dMeta"></p></div></div><button class="btn" id="dClose" type="button">Close</button></div>
     <div id="dBody"></div>
   </aside>
+  <div id="scrim" class="scrim" hidden></div>
 </div>
+
+<dialog id="confirm" class="dialog">
+  <form method="dialog">
+    <h2 id="cTitle"></h2><p id="cText" class="muted"></p>
+    <div class="dialog-actions"><button class="btn" value="cancel">Cancel</button><button class="btn danger" value="ok" id="cOk">Delete</button></div>
+  </form>
+</dialog>
+<div id="toasts" class="toasts" aria-live="polite"></div>
 <script src="admin.js"></script>
 </body>
 </html>
