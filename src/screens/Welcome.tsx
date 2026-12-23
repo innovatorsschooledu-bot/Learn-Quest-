@@ -27,6 +27,16 @@ export default function Welcome() {
   const favList = favs.map((id) => findChar(id, custom)).filter((x): x is NonNullable<typeof x> => !!x);
   const [year, setYear] = useState(lastYear || 2);
   const [focus, setFocus] = useState(false);
+  const submit = (tab?: 'parent') => {
+    const n = name.replace(/\s+/g, ' ').trim();
+    if (!n) { setErr('Please type a first name to start.'); return; }
+    if (!pin) {
+      if (pin1.length !== 4) { setErr('Please choose a 4-number PIN.'); return; }
+      if (pin1 !== pin2) { setErr('The two PINs do not match.'); return; }
+    }
+    setErr('');
+    enter(n, me, year, tab ?? 'home', pin ? undefined : pin1);
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }}>
@@ -55,7 +65,7 @@ export default function Welcome() {
                 <T size={24}>{pref === 'dark' ? '☀️' : '🌙'}</T>
               </Press>
               <Press
-                onPress={() => enter('Guest Explorer', me, year, 'parent')}
+                onPress={() => submit('parent')}
                 accessibilityLabel="Grown-ups area"
                 style={[{ width: 52, height: 52, borderRadius: 26, backgroundColor: p.violetSoft, alignItems: 'center', justifyContent: 'center' }, shadow]}
               >
@@ -75,31 +85,32 @@ export default function Welcome() {
 
           {/* Play now */}
           <Press
-            onPress={() => enter('Guest Explorer', me, year)}
+            onPress={() => submit()}
             style={[{ backgroundColor: p.navy, borderRadius: 20, padding: 18, flexDirection: 'row', gap: 14, alignItems: 'flex-start', minHeight: 64 }, shadow]}
           >
             <View style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: FIXED.playIcon, alignItems: 'center', justifyContent: 'center' }}>
               <T size={30} color="#fff">▶</T>
             </View>
             <View style={{ flex: 1 }}>
-              <T w={700} size={21} color="#fff" style={{ marginBottom: 4 }}>Play now!</T>
+              <T w={700} size={21} color="#fff" style={{ marginBottom: 4 }}>{"Let's play!"}</T>
               <T w={600} size={14} color={FIXED.lavender} style={{ lineHeight: 20.3 }}>
-                Jump straight into the games — no name, no waiting. Save a player profile below only if you want to keep a name and buddy for next time.
+                First type a name and a parent PIN below, then tap here or “Start learning” to begin.
               </T>
             </View>
           </Press>
+          {err ? <T w={700} size={14} color={p.dangerText} style={{ textAlign: 'center', marginTop: 10 }}>{err}</T> : null}
 
           </View>
           <View style={wide ? { flex: 1 } : undefined}>
           {/* profile card */}
           <View style={[{ backgroundColor: p.card, borderRadius: 20, paddingVertical: 20, paddingHorizontal: 18, marginTop: wide ? 26 : 18 }, shadow]}>
-            <T w={700} size={16} style={{ marginBottom: 4 }}>⭐ Save a player profile</T>
-            <T w={600} size={12.5} color={p.muted}>Optional — Play now! above works without it.</T>
+            <T w={700} size={16} style={{ marginBottom: 4 }}>⭐ Create your player</T>
+            <T w={600} size={12.5} color={p.muted}>Required — a first name and a parent PIN are needed to play.</T>
 
             <T w={800} size={15} style={{ marginTop: 16, marginBottom: 8 }}>First name</T>
             <TextInput
               value={name}
-              onChangeText={setName}
+              onChangeText={(x: string) => { setName(x); setErr(''); }}
               onFocus={() => setFocus(true)}
               onBlur={() => setFocus(false)}
               placeholder="e.g. Aisha"
@@ -193,18 +204,12 @@ export default function Welcome() {
             </View>
 
             <Press
-              onPress={() => {
-                const n = name.replace(/\s+/g, ' ').trim();
-                if (!pin) {
-                  if (pin1.length !== 4) { setErr('Please choose a 4-number PIN.'); return; }
-                  if (pin1 !== pin2) { setErr('The two PINs do not match.'); return; }
-                }
-                enter(n || 'Guest Explorer', me, year, 'home', pin ? undefined : pin1);
-              }}
+              onPress={() => submit()}
               style={[{ marginTop: 20, backgroundColor: p.sky, borderRadius: 16, minHeight: 60, alignItems: 'center', justifyContent: 'center', padding: 16 }, shadow]}
             >
               <T w={800} size={18} color="#fff">Start learning →</T>
             </Press>
+            {err ? <T w={700} size={14} color={p.dangerText} style={{ textAlign: 'center', marginTop: 10 }}>{err}</T> : null}
             <T w={700} size={13} color={p.muted} style={{ textAlign: 'center', marginTop: 14, marginBottom: 4 }}>
               No timers • No ads • Stars and coins are only ever earned, never lost
             </T>
