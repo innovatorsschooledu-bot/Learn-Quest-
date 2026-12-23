@@ -21,6 +21,7 @@ A parent can switch sharing off in the app, which erases that child's record. Th
 2. **Database Access** → Add Database User → username + strong password, role **Read and write to any database** (or only the `learnquest` database).
 3. **Network Access** → Add IP Address → your **VPS public IP** (do not use 0.0.0.0/0).
 4. **Connect** → Drivers → copy the connection string, e.g. `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority`. Put your real password in it (URL-encode special characters).
+Test the connection first: `MONGODB_URI="mongodb+srv://..." node check-db.js` (it writes, reads and deletes one test record and prints PASS/FAIL for each step).
 The server creates the `learnquest` database and its `children` and `daily` collections by itself on first start.
 
 ## 2. Deploy on your VPS (Ubuntu example)
