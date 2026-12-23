@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learnquest Admin</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="card login-card">
+    <h1>Learnquest Admin</h1>
+    <p class="muted">Sign in to see the children who chose to share their progress.</p>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">Sign in</button>
+    <p id="loginErr" class="err" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <h1>Learnquest Admin</h1>
+    <div class="top-actions">
+      <a class="btn" href="/api/admin/export.csv" id="exportBtn">Export CSV</a>
+      <button class="btn" id="logoutBtn" type="button">Sign out</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="tiles" id="tiles" aria-label="Summary"></section>
+    <section class="card">
+      <div class="filters">
+        <label class="sr" for="q">Search by name</label>
+        <input id="q" type="search" placeholder="Search by first name">
+        <label class="sr" for="yr">Year</label>
+        <select id="yr"><option value="0">All years</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option></select>
+        <span class="muted" id="count"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Child</th><th>Year</th><th>Stars</th><th>Answered</th><th>Accuracy</th><th>Streak</th><th>Last played</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="muted pad" hidden>No children yet. They appear here after a parent turns on sharing in the app.</p>
+    </section>
+  </main>
+
+  <aside id="drawer" class="drawer" hidden aria-label="Child details">
+    <div class="drawer-head"><h2 id="dName"></h2><button class="btn" id="dClose" type="button">Close</button></div>
+    <div id="dBody"></div>
+  </aside>
+</div>
+<script src="admin.js"></script>
+</body>
+</html>

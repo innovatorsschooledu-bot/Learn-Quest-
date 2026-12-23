@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import { SUBJECTS, Subj, usePalette } from '../theme';
 import { Press, ProgressBar, T, useCardShadow } from '../components/UI';
@@ -16,8 +16,9 @@ function PinGate() {
 function Dashboard() {
   const p = usePalette();
   const shadow = useCardShadow();
-  const { name, year, right, answered, soundOn, toggleSound, changePlayer, reset, resetNote, setPin, setParentOpen, setSettingsOpen, customQuestions } = useApp();
+  const { name, year, right, answered, soundOn, toggleSound, changePlayer, reset, resetNote, setPin, setParentOpen, setSettingsOpen, customQuestions, shareConsent, setShareConsent, syncAvailable } = useApp();
 
+  const [shareMsg, setShareMsg] = useState('');
   const pending: Subj[] = [];
   const counts: Record<Subj, number> = { E: 0, M: 0, S: 0 };
   SUBJ_KEYS.forEach((s) => {
@@ -73,6 +74,22 @@ function Dashboard() {
           </Press>
         </View>
       </View>
+
+      {syncAvailable ? (
+        <View style={[card, shadow]}>
+          <T w={700} size={17} style={{ marginBottom: 8 }}>☁️ Sharing with the Learnquest admin</T>
+          <T w={600} size={14} color={p.muted} style={{ lineHeight: 21, marginBottom: 12 }}>
+            {shareConsent ? `Sharing is ON. ${name}'s first name, year and progress are sent to the admin. Photos, the PIN and custom questions are never sent.` : 'Sharing is OFF. Nothing leaves this device.'}
+          </T>
+          <Press
+            onPress={async () => { const ok = await setShareConsent(!shareConsent); setShareMsg(shareConsent ? (ok ? 'Sharing turned off and the data stored online was erased.' : 'Sharing turned off, but we could not reach the server to erase the stored data. Connect to the internet and switch it off again.') : 'Sharing turned on.'); }}
+            style={{ backgroundColor: shareConsent ? p.dangerBg : p.violetSoft, borderRadius: 14, padding: 15, minHeight: 56, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <T w={800} size={16} color={shareConsent ? p.dangerText : p.ink}>{shareConsent ? 'Turn off sharing and erase online data' : 'Turn on sharing (I am the parent)'}</T>
+          </Press>
+          {shareMsg ? <T w={700} size={13} color={p.muted} style={{ marginTop: 8 }}>{shareMsg}</T> : null}
+        </View>
+      ) : null}
 
       <View style={[card, shadow]}>
         <T w={700} size={17} style={{ marginBottom: 8 }}>⚙️ Settings</T>

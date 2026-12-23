@@ -21,7 +21,7 @@ Learn English, Maths and Science through four friendly games — Balloon Pop, Re
 • Grown-ups can create custom questions (with optional pictures from the photo library) that stay on the device.
 • Works offline. Light and dark themes.
 
-PRIVACY: No ads, no chat, no accounts, no tracking SDKs. Progress and custom content are stored on-device. Optional photo library access is used only for custom question images you choose.
+PRIVACY: No ads, no chat, no accounts, no tracking SDKs. Progress and custom content are stored on-device. Optional parent-approved sharing of first name and progress with the school/publisher admin (can be switched off and erased any time). Optional photo library access is used only for custom question images you choose.
 
 ## Keywords (App Store)
 kids,learning,maths,english,science,quiz,primary,year 1,year 6,phonics,times tables,educational
@@ -36,7 +36,7 @@ Education (Primary). Target audience: ages 5–8 and 9–12 — choose the **Kid
 - External links: **Yes** (publisher website/email links in Discover/About & support). Ensure compliance with Families policy (e.g. place behind a parental gate if required for your target audience/programme).
 
 ## Google Play — Data safety form
-- Does the app collect or share any user data with the developer/third parties? **No** (confirm in Play Console against actual behavior).
+- Does the app collect user data? **Yes, optional, only when a parent turns on sharing**: Name (child's first name) and App activity (progress: stars, questions answered, year). Not shared with third parties. Encrypted in transit (HTTPS). Users can request deletion (switch sharing off in the Parent area, or email). If you ship a build WITHOUT the admin server values, answer **No** instead.
 - On-device data: profile/progress/settings/custom questions and optional custom-question images stored locally.
 - Photo library/media permission: **optional**, only when a grown-up adds a picture to a custom question; selected images are copied on-device and not uploaded by the app.
 - Is data encrypted in transit? **N/A for app-collected data** (no app data sent to developer). External links open in browser/email apps.
@@ -45,7 +45,7 @@ Education (Primary). Target audience: ages 5–8 and 9–12 — choose the **Kid
 - Privacy policy URL: host `docs/PRIVACY_POLICY.md` as a web page and paste the final URL in Play Console and `src/appInfo.ts`.
 
 ## Apple — App Privacy questionnaire
-- Data collection by the app/developer: **Data Not Collected** (verify against Apple definitions).
+- Data collection: if the admin server is connected, declare **Name** and **Usage Data (product interaction)**, linked to the user, optional, not used for tracking. If the build has no server values, **Data Not Collected**.
 - Photo library access: declare if prompted by App Store Connect; purpose is user-selected custom question images stored on device.
 - Kids Category: yes (age band 6–8 or 9–11; choose appropriately). No third-party analytics or advertising. External links may require a parental gate depending on category/programme.
 - `ITSAppUsesNonExemptEncryption`: already set to **false** in app.json.

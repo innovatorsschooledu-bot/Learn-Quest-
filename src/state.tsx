@@ -13,7 +13,11 @@ import { ENG_VIS, SCI_VIS } from './data/visuals';
 import type { EngSpec, SciSpec } from './data/visualTypes';
 import { emojiForOptions } from './data/optionEmoji';
 import { PIC_FIX } from './data/pictureFixes';
+import { SYNC_ENABLED } from './config';
+import { deleteRemote, syncProfile } from './sync';
 import { STATE_KEY, dayKey, loadJSON, saveJSON, yesterdayKey } from './storage';
+
+const newDeviceId = () => Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
 
 export const STICKERS = ['🌟', '🦁', '🚀', '🌈', '🐢', '🍎', '🔭', '🏅', '🦋', '🎨', '🧲', '🌻'];
 // 50 questions per subject per year, split into three learning rounds
@@ -209,6 +213,7 @@ type Ctx = {
   ready: boolean;
   pin: string | null; setPin: (p: string | null) => void;
   streak: number;
+  shareConsent: boolean; setShareConsent: (on: boolean) => Promise<boolean>; syncAvailable: boolean;
   customQuestions: CustomQuestion[];
   customLogs: CustomLog[];
   addCustomQuestion: (q: Omit<CustomQuestion, 'id' | 'createdAt'>) => boolean;
@@ -222,6 +227,7 @@ type Saved = {
   right: Right; stickers: number[]; soundOn: boolean; pin: string | null; streak: number; lastDay: string | null; profile: boolean;
   buddyId?: string; buddyBg?: string | null; favs?: string[]; custom?: Custom[];
   customQuestions?: CustomQuestion[]; customLogs?: CustomLog[];
+  deviceId?: string; shareConsent?: boolean;
 };
 
 const C = createContext<Ctx>(null as any);
@@ -257,6 +263,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [customQuestions, setCustomQuestions] = useState<CustomQuestion[]>([]);
   const [customLogs, setCustomLogs] = useState<CustomLog[]>([]);
   const [profile, setProfile] = useState(false);
+  const [deviceId, setDeviceId] = useState('');
+  const [shareConsent, setShareConsentState] = useState(false);
 
   // load saved progress once, on start
   useEffect(() => {
@@ -286,12 +294,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setCustomQuestions(cq);
         setCustomLogs(cl.slice(-100));
         setProfile(!!d.profile);
+        setShareConsentState(!!d.shareConsent);
+        if (d.deviceId) setDeviceId(d.deviceId);
         if (d.profile) {
           setScreen('app');
           const greetName = d.name || 'Guest Explorer';
           setTimeout(() => Sound.greet(greetName), 700);
         }
       }
+      setDeviceId((cur) => cur || newDeviceId());
       setReady(true);
     });
     return () => { alive = false; };
@@ -301,11 +312,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     const t = setTimeout(() => {
-      const data: Saved = { name, buddy, year, stars, coins, answered, correct, right, stickers, soundOn, pin, streak: streakCount, lastDay, profile, buddyId, buddyBg, favs, custom, customQuestions, customLogs };
+      const data: Saved = { name, buddy, year, stars, coins, answered, correct, right, stickers, soundOn, pin, streak: streakCount, lastDay, profile, buddyId, buddyBg, favs, custom, customQuestions, customLogs, deviceId, shareConsent };
       saveJSON(STATE_KEY, data);
     }, 250);
     return () => clearTimeout(t);
-  }, [ready, name, buddy, year, stars, coins, answered, correct, right, stickers, soundOn, pin, streakCount, lastDay, profile, buddyId, buddyBg, favs, custom, customQuestions, customLogs]);
+  }, [ready, name, buddy, year, stars, coins, answered, correct, right, stickers, soundOn, pin, streakCount, lastDay, profile, buddyId, buddyBg, favs, custom, customQuestions, customLogs, deviceId, shareConsent]);
 
   const toggleSound = useCallback(() => {
     const next = !Sound.on;
@@ -480,13 +491,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const changePlayer = useCallback(() => setScreen('welcome'), []);
   const streak = lastDay === dayKey() || lastDay === yesterdayKey() ? streakCount : 0;
 
+  // Admin sharing: only after a parent switched it on. Sends a small snapshot a few seconds after something changes.
+  const doneE = completedForYear(right, 'E', year), doneM = completedForYear(right, 'M', year), doneS = completedForYear(right, 'S', year);
+  useEffect(() => {
+    if (!SYNC_ENABLED || !ready || !profile || !shareConsent || !deviceId) return;
+    const t = setTimeout(() => {
+      syncProfile({ deviceId, name, year, buddyId, stars, coins, answered, correct, streak, stickers: stickers.length, doneE, doneM, doneS });
+    }, 3000);
+    return () => clearTimeout(t);
+  }, [ready, profile, shareConsent, deviceId, name, year, buddyId, stars, coins, answered, correct, streak, stickers.length, doneE, doneM, doneS]);
+  const setShareConsent = useCallback(async (on: boolean): Promise<boolean> => {
+    if (on) { setShareConsentState(true); return true; }
+    const ok = await deleteRemote(deviceId); // switching off also erases what the server holds
+    setShareConsentState(false);
+    return ok;
+  }, [deviceId]);
+
   const value = useMemo<Ctx>(() => ({
     name, buddy, year, stars, coins, answered, correct, right, stickers, setSchoolYear, soundOn, toggleSound,
     screen, tab, setTab, gameSubj, setGameSubj, game, gameRun, parentOpen, setParentOpen, settingsOpen, setSettingsOpen,
+    shareConsent, setShareConsent, syncAvailable: SYNC_ENABLED,
     enter, changePlayer, startGame, leaveGame, recordAnswer, finishGame, reset, resetNote, ready, pin, setPin, streak,
     buddyId, buddyBg, favs, custom, setBuddyChoice, promoteFav, addFav, removeFav, createCustom, deleteCustom,
     customQuestions, customLogs, addCustomQuestion, deleteCustomQuestion, clearCustomLogs, questionsForPlay,
-  }), [name, buddy, year, stars, coins, answered, correct, right, stickers, setSchoolYear, soundOn, toggleSound, screen, tab, setTab,
+  }), [shareConsent, setShareConsent, name, buddy, year, stars, coins, answered, correct, right, stickers, setSchoolYear, soundOn, toggleSound, screen, tab, setTab,
     gameSubj, game, gameRun, parentOpen, settingsOpen, enter, changePlayer, startGame, leaveGame, recordAnswer, finishGame, reset, resetNote, ready, pin, streak, buddyId, buddyBg, favs, custom, setBuddyChoice, promoteFav, addFav, removeFav, createCustom, deleteCustom, customQuestions, customLogs, addCustomQuestion, deleteCustomQuestion, clearCustomLogs, questionsForPlay]);
 
   return <C.Provider value={value}>{children}</C.Provider>;

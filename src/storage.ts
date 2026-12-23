@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Everything is stored on the device only. Nothing is ever sent anywhere.
+// Everything is stored on the device. Progress is only sent to the admin server if a parent switches sharing on (see sync.ts).
 export async function loadJSON<T>(key: string): Promise<T | null> {
   try {
     const s = await AsyncStorage.getItem(key);

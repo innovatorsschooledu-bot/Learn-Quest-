@@ -14,7 +14,7 @@ export default function Welcome() {
   const p = usePalette();
   const { wide, mid } = useLayout();
   const shadow = useCardShadow();
-  const { enter, soundOn, toggleSound, year: lastYear, favs, custom, pin, buddyId, createCustom } = useApp();
+  const { enter, soundOn, toggleSound, year: lastYear, favs, custom, pin, buddyId, createCustom, shareConsent, setShareConsent, syncAvailable } = useApp();
   const { pref, setPref } = useContext(ThemeCtx);
   const [name, setName] = useState('');
   const [pin1, setPin1] = useState('');
@@ -27,6 +27,7 @@ export default function Welcome() {
   const favList = favs.map((id) => findChar(id, custom)).filter((x): x is NonNullable<typeof x> => !!x);
   const [year, setYear] = useState(lastYear || 2);
   const [focus, setFocus] = useState(false);
+  const [share, setShare] = useState(shareConsent);
   const submit = (tab?: 'parent') => {
     const n = name.replace(/\s+/g, ' ').trim();
     if (!n) { setErr('Please type a first name to start.'); return; }
@@ -35,6 +36,7 @@ export default function Welcome() {
       if (pin1 !== pin2) { setErr('The two PINs do not match.'); return; }
     }
     setErr('');
+    if (syncAvailable) setShareConsent(share);
     enter(n, me, year, tab ?? 'home', pin ? undefined : pin1);
   };
 
@@ -156,6 +158,18 @@ export default function Welcome() {
                 <T w={600} size={12.5} color={p.muted}>Asked for the Grown-ups area, Change player and Reset.</T>
               </View>
             )}
+
+            {syncAvailable ? (
+              <Press onPress={() => setShare(!share)} accessibilityRole="checkbox" accessibilityState={{ checked: share }} accessibilityLabel="Share progress with the Learnquest admin" style={{ marginTop: 16, flexDirection: 'row', gap: 12, alignItems: 'flex-start', backgroundColor: p.violetSoft, borderRadius: 14, padding: 12 }}>
+                <View style={{ width: 28, height: 28, borderRadius: 8, borderWidth: 3, borderColor: p.violet, backgroundColor: share ? p.violet : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                  {share ? <T w={800} size={16} color="#fff">✓</T> : null}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <T w={800} size={14}>I am the parent and I agree (optional)</T>
+                  <T w={600} size={12.5} color={p.muted} style={{ lineHeight: 18 }}>Share first name, school year and learning progress with the Learnquest admin. No photos, PIN or questions are sent. You can switch this off and erase it any time in the Grown-ups area.</T>
+                </View>
+              </Press>
+            ) : null}
 
             <T w={800} size={15} style={{ marginTop: 16, marginBottom: 8 }}>Pick a buddy</T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>

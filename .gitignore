@@ -42,3 +42,10 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# admin server data
+/server/data/
+*.db
+*.db-wal
+*.db-shm
+.env
