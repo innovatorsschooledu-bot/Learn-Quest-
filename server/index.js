@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { MongoClient } = require('mongodb');
 
-const PORT = Number(process.env.PORT || 3000);
+const PORT = Number(process.env.PORT || 5050);
 const HOST = process.env.HOST || '127.0.0.1'; // keep behind nginx/Caddy with HTTPS
 const APP_KEY = process.env.APP_KEY || '';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';

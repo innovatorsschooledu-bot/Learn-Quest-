@@ -28,7 +28,7 @@ sudo tee /etc/learnquest.env >/dev/null <<'EOF'
 APP_KEY=change-me-to-a-long-random-string
 ADMIN_PASSWORD=change-me-to-a-long-passphrase
 SESSION_SECRET=another-long-random-string
-PORT=3000
+PORT=5050
 MONGODB_URI=mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
 MONGODB_DB=learnquest
 # Only needed if you also publish the web version of the app (comma separated):
@@ -57,13 +57,13 @@ sudo systemctl enable --now learnquest-admin
 cd server && npm install
 APP_KEY=a-long-random-string ADMIN_PASSWORD=a-long-passphrase MONGODB_URI="mongodb+srv://..." INSECURE_COOKIE=1 node index.js
 ```
-Then open **http://localhost:3000** (add your own IP to Atlas Network Access). `INSECURE_COOKIE=1` is for local http only; never use it on the VPS.
+Then open **http://localhost:5050** (add your own IP to Atlas Network Access). `INSECURE_COOKIE=1` is for local http only; never use it on the VPS.
 
 ## HTTPS is required
 Put the server behind nginx or Caddy with a certificate, for example with Caddy:
 ```
 admin.yourdomain.com {
-    reverse_proxy 127.0.0.1:3000
+    reverse_proxy 127.0.0.1:5050
 }
 ```
 The server listens on 127.0.0.1 only, so it is never reachable without the proxy. Open `https://admin.yourdomain.com` and sign in with `ADMIN_PASSWORD`.
